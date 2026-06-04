@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Street Barber — Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --ink: #0d0d0d;
+      --deep: #161616;
+      --panel: #1e1e1e;
+      --red: #d93025;
+      --red2: #ff4436;
+      --cream: #f2ede4;
+      --muted: #6b6b6b;
+      --line: rgba(255,255,255,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CURSOR CUSTOM */
+    .cursor {
+      position: fixed; z-index: 9999;
+      width: 10px; height: 10px;
+      background: var(--red);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: transform 0.15s ease, width 0.2s, height 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring {
+      position: fixed; z-index: 9998;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(217,48,37,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: transform 0.35s ease, width 0.3s, height 0.3s, opacity 0.3s;
+      transform: translate(-50%, -50%);
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* NAV */
+    nav {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      display: flex; justify-content:space-between; align-items:center;
+      padding: 1.4rem 5%;
+      mix-blend-mode: normal;
+    }
+    .nav-bg {
+      position: absolute; inset:0;
+      background: rgba(13,13,13,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .logo-wrap { position:relative; z-index:1; display:flex; align-items:center; gap:0.6rem; }
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: var(--red);
+      display: flex; align-items:center; justify-content:center;
+      font-size: 1rem;
+    }
+    .logo-text {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+    .logo-text span { color: var(--red); }
+    .nav-links { display:flex; gap:2.5rem; list-style:none; position:relative; z-index:1; }
+    .nav-links a {
+      color: rgba(242,237,228,0.6);
+      text-decoration:none;
+      font-size: 0.75rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-cta {
+      position: relative; z-index:1;
+      background: var(--red);
+      color: var(--cream) !important;
+      padding: 0.6rem 1.5rem;
+      font-size: 0.72rem !important;
+      letter-spacing: 2px !important;
+      font-weight: 500 !important;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--red2) !important; color: var(--cream) !important; }
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; position:relative; z-index:1; }
+    .hamburger span { display:block; width:22px; height:2px; background:var(--cream); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex; flex-direction:column; justify-content:flex-end;
+      padding: 0 5% 8%;
+      position: relative; z-index:1;
+    }
+    .hero-right {
+      position: relative;
+      background: var(--deep);
+      overflow: hidden;
+    }
+    .hero-right-bg {
+      position: absolute; inset:0;
+      background: linear-gradient(135deg, #1a0a08 0%, #0d0d0d 60%);
+    }
+    .hero-stripes {
+      position: absolute; inset:0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 40px,
+        rgba(217,48,37,0.03) 40px,
+        rgba(217,48,37,0.03) 80px
+      );
+    }
+    .hero-number {
+      position: absolute;
+      bottom: -2%;
+      right: -3%;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(12rem, 22vw, 22rem);
+      color: rgba(217,48,37,0.06);
+      line-height: 1;
+      user-select: none;
+    }
+    .hero-badge {
+      position: absolute;
+      top: 50%; right: 10%;
+      transform: translateY(-50%);
+      width: 140px; height: 140px;
+      border: 1px solid rgba(217,48,37,0.3);
+      border-radius: 50%;
+      display: flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center;
+      animation: spin 18s linear infinite;
+    }
+    .hero-badge-inner {
+      font-family: 'Anton', sans-serif;
+      font-size: 2.2rem;
+      color: var(--red);
+      line-height: 1;
+    }
+    .hero-badge-sub {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    @keyframes spin {
+      from { transform: translateY(-50%) rotate(0deg); }
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+    .hero-tag {
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.2s ease forwards;
+    }
+    .hero-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(4rem, 9vw, 9rem);
+      line-height: 0.92;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.35s ease forwards;
+    }
+    .hero-title .outline {
+      -webkit-text-stroke: 2px var(--cream);
+      color: transparent;
+    }
+    .hero-title .red { color: var(--red); }
+    .hero-desc {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 380px;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s ease forwards;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap:wrap;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.65s ease forwards;
+    }
+    .btn {
+      padding: 0.9rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s;
+      display: inline-block;
+      border: none;
+    }
+    .btn-red { background: var(--red); color: var(--cream); }
+    .btn-red:hover { background: var(--red2); }
+    .btn-ghost { background:transparent; color:var(--cream); border: 1px solid rgba(255,255,255,0.2); }
+    .btn-ghost:hover { border-color: var(--cream); }
+    .hero-stats {
+      position: absolute; bottom: 8%; left: 5%;
+      display: flex; gap: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.8s ease forwards;
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--red);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      overflow: hidden;
+      background: var(--red);
+      padding: 0.9rem 0;
+      border-top: 1px solid rgba(0,0,0,0.2);
+      border-bottom: 1px solid rgba(0,0,0,0.2);
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 18s linear infinite;
+    }
+    .marquee-item {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      padding: 0 2.5rem;
+      color: rgba(242,237,228,0.9);
+    }
+    .marquee-dot { color: rgba(0,0,0,0.3); }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* SECTION BASE */
+    section { padding: 110px 5%; }
+    .s-tag {
+      font-size: 0.68rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 0.7rem;
+    }
+    .s-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      line-height: 0.95;
+      margin-bottom: 1rem;
+    }
+    .s-line {
+      width: 40px; height: 3px;
+      background: var(--red);
+      margin: 1.5rem 0 3rem;
+    }
+
+    /* SERVICIOS */
+    #servicios { background: var(--deep); }
+    .servicios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+    .svc {
+      background: var(--deep);
+      padding: 2.5rem 2rem;
+      position: relative;
+      transition: background 0.3s;
+      overflow: hidden;
+    }
+    .svc::after {
+      content: '';
+      position: absolute; bottom:0; left:0;
+      height: 2px; width: 0;
+      background: var(--red);
+      transition: width 0.4s ease;
+    }
+    .svc:hover { background: #1a1a1a; }
+    .svc:hover::after { width: 100%; }
+    .svc-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      color: var(--red);
+      margin-bottom: 1.5rem;
+    }
+    .svc-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .svc-name {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .svc-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
+    .svc-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 1px;
+      color: var(--red);
+    }
+    .svc-price span { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; color: var(--muted); }
+
+    /* BARBEROS */
+    #barberos { background: var(--ink); }
+    .barberos-intro {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: end;
+      margin-bottom: 4rem;
+    }
+    .barberos-intro p { color: var(--muted); font-size: 0.95rem; line-height: 1.8; }
+    .barberos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .barber-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+      cursor: pointer;
+    }
+    .barber-card:hover { border-color: var(--red); transform: translateY(-5px); }
+    .barber-card.activo { border-color: var(--red); }
+    .barber-photo {
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #1a1a1a, #252525);
+      display: flex; align-items:center; justify-content:center;
+      font-size: 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .barber-photo::after {
+      content: '';
+      position: absolute; inset:0;
+      background: linear-gradient(to top, rgba(30,30,30,0.9) 0%, transparent 50%);
+    }
+    .barber-info { padding: 1.5rem 1.8rem 2rem; }
+    .barber-name {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+    .barber-role {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1rem;
+    }
+    .barber-tags { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+    .barber-tag {
+      font-size: 0.68rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: rgba(217,48,37,0.1);
+      border: 1px solid rgba(217,48,37,0.2);
+      color: var(--red);
+      padding: 0.3rem 0.7rem;
+    }
+    .barber-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s;
+      font-weight: 500;
+    }
+    .barber-btn:hover, .barber-card.activo .barber-btn {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    /* CALENDLY */
+    #citas { background: var(--deep); padding-top: 0; }
+    .citas-header {
+      padding: 80px 5% 3rem;
+      text-align: center;
+    }
+    #calendly-container { display:none; padding: 0 5% 80px; }
+    #calendly-container.visible { display:block; }
+    .calendly-label {
+      text-align: center;
+      margin-bottom: 2rem;
+      font-family: 'Anton', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .calendly-label span { color: var(--red); }
+
+    /* GALERÍA */
+    #galeria { background: var(--ink); }
+    .galeria-header { margin-bottom: 3rem; }
+    .galeria-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 6px;
+    }
+    .g-item {
+      background: var(--panel);
+      overflow: hidden;
+      position: relative;
+    }
+    .g-item:first-child { grid-row: span 2; }
+    .g-placeholder {
+      width:100%; aspect-ratio:1;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:0.5rem;
+      background: linear-gradient(135deg, #191919, #222);
+      border: 1px dashed rgba(255,255,255,0.07);
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: 0.3s;
+    }
+    .g-item:first-child .g-placeholder { aspect-ratio: unset; height: 100%; min-height:380px; }
+    .g-placeholder .ico { font-size: 2.5rem; opacity: 0.3; }
+    .g-item:hover .g-placeholder { border-color: rgba(217,48,37,0.3); }
+
+    /* CONTACTO */
+    #contacto { background: var(--deep); }
+    .contacto-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .c-item { display:flex; gap:1.2rem; align-items:flex-start; margin-bottom:2rem; }
+    .c-icon {
+      width:46px; height:46px;
+      background: rgba(217,48,37,0.1);
+      border: 1px solid rgba(217,48,37,0.2);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.2rem; flex-shrink:0;
+    }
+    .c-label { font-size:0.65rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--red); margin-bottom:0.3rem; }
+    .c-val { font-size:0.95rem; }
+    .map-box {
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg,#181818,#222);
+      border: 1px dashed rgba(255,255,255,0.07);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:0.5rem; color:var(--muted); font-size:0.75rem; letter-spacing:2px; text-transform:uppercase;
+    }
+    .map-box .ico { font-size:3rem; opacity:0.25; }
+
+    /* FOOTER */
+    footer {
+      background: #080808;
+      padding: 2.5rem 5%;
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;
+      border-top: 1px solid var(--line);
+    }
+    .footer-logo { display:flex; align-items:center; gap:0.5rem; }
+    .footer-logo .logo-icon { width:28px; height:28px; font-size:0.85rem; }
+    .footer-logo .logo-text { font-size:1.1rem; }
+    .footer-copy { font-size:0.75rem; color:var(--muted); }
+    .socials { display:flex; gap:0.7rem; }
+    .socials a {
+      width:36px; height:36px;
+      border:1px solid var(--line);
+      display:flex; align-items:center; justify-content:center;
+      color:var(--muted); text-decoration:none; font-size:0.85rem;
+      transition:0.25s;
+    }
+    .socials a:hover { border-color:var(--red); color:var(--red); }
+
+    /* DEMO BADGE */
+    .demo-badge {
+      position: fixed;
+      bottom: 1.5rem; right: 1.5rem;
+      background: var(--red);
+      color: var(--cream);
+      font-family: 'Anton', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 0.6rem 1.2rem;
+      z-index: 200;
+      animation: pulse 2.5s ease infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; }
+      50% { opacity:0.7; }
+    }
+
+    /* ANIMACIONES */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(28px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .reveal { opacity:0; transform:translateY(35px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+
+    /* MOBILE */
+    @media (max-width: 900px) {
+      #hero { grid-template-columns: 1fr; }
+      .hero-right { display:none; }
+      .hero-stats { position:static; margin-top:3rem; }
+      .hero-left { padding-top: 120px; }
+      .barberos-intro { grid-template-columns:1fr; gap:1.5rem; }
+      .contacto-grid { grid-template-columns:1fr; gap:3rem; }
+      .galeria-grid { grid-template-columns:1fr 1fr; }
+      .g-item:first-child { grid-column:span 2; }
+      .nav-links { display:none; flex-direction:column; position:fixed; inset:0; background:var(--ink); align-items:center; justify-content:center; gap:2.5rem; }
+      .nav-links.open { display:flex; }
+      .hamburger { display:flex; }
+      footer { flex-direction:column; text-align:center; }
+    }
+    @media (max-width:580px) {
+      section { padding: 70px 5%; }
+      .galeria-grid { grid-template-columns:1fr; }
+      .g-item:first-child { grid-column:span 1; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- DEMO BADGE -->
+<div class="demo-badge">✦ Demo</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-bg"></div>
+  <div class="logo-wrap">
+    <div class="logo-icon">💈</div>
+    <div class="logo-text">Street<span>Barber</span></div>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#servicios" onclick="closeNav()">Servicios</a></li>
+    <li><a href="#barberos" onclick="closeNav()">Barberos</a></li>
+    <li><a href="#galeria" onclick="closeNav()">Galería</a></li>
+    <li><a href="#contacto" onclick="closeNav()">Contacto</a></li>
+    <li><a href="#barberos" class="nav-cta" onclick="closeNav()">Reservar</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">✦ Barbería profesional · Est. 2018</div>
+    <h1 class="hero-title">
+      Street<br/>
+      <span class="outline">Bar</span><span class="red">ber</span>
+    </h1>
+    <p class="hero-desc">Precisión, estilo y actitud. Más que un corte — una experiencia que habla por ti.</p>
+    <div class="hero-btns">
+      <a href="#barberos" class="btn btn-red">Agendar cita</a>
+      <a href="#servicios" class="btn btn-ghost">Ver servicios</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">6+</div>
+        <div class="stat-label">Años de experiencia</div>
+      </div>
+      <div>
+        <div class="stat-num">2K+</div>
+        <div class="stat-label">Clientes satisfechos</div>
+      </div>
+      <div>
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Dedicación</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-right-bg"></div>
+    <div class="hero-stripes"></div>
+    <div class="hero-number">SB</div>
+    <div class="hero-badge">
+      <div class="hero-badge-inner">✂️</div>
+      <div class="hero-badge-sub">Agenda<br/>en línea</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Corte Clásico <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Fade Premium <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Arreglo de Barba <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Diseño de Líneas <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Afeitado Clásico <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Street Barber <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Corte Clásico <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Fade Premium <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Arreglo de Barba <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Diseño de Líneas <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Afeitado Clásico <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Street Barber <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="reveal">
+    <div class="s-tag">✦ Lo que hacemos</div>
+    <h2 class="s-title">Servicios</h2>
+    <div class="s-line"></div>
+  </div>
+  <div class="servicios-grid reveal">
+    <div class="svc">
+      <div class="svc-num">01</div>
+      <div class="svc-icon">✂️</div>
+      <div class="svc-name">Corte Clásico</div>
+      <p class="svc-desc">Tijera o máquina, con acabados impecables. El corte de siempre, hecho con maestría.</p>
+      <div class="svc-price">$120 <span>/ sesión</span></div>
+    </div>
+    <div class="svc">
+      <div class="svc-num">02</div>
+      <div class="svc-icon">🪒</div>
+      <div class="svc-name">Afeitado Clásico</div>
+      <p class="svc-desc">Navaja, espuma caliente y toalla húmeda. Una experiencia de barbería auténtica.</p>
+      <div class="svc-price">$100 <span>/ sesión</span></div>
+    </div>
+    <div class="svc">
+      <div class="svc-num">03</div>
+      <div class="svc-icon">💈</div>
+      <div class="svc-name">Fade Premium</div>
+      <p class="svc-desc">Degradado profesional con acabado limpio y preciso. Definición total.</p>
+      <div class="svc-price">$160 <span>/ sesión</span></div>
+    </div>
+    <div class="svc">
+      <div class="svc-num">04</div>
+      <div class="svc-icon">⚡</div>
+      <div class="svc-name">Corte + Barba</div>
+      <p class="svc-desc">El combo completo. Corte y arreglo de barba en una sola visita.</p>
+      <div class="svc-price">$200 <span>/ sesión</span></div>
+    </div>
+    <div class="svc">
+      <div class="svc-num">05</div>
+      <div class="svc-icon">👦</div>
+      <div class="svc-name">Mini Fade</div>
+      <p class="svc-desc">Corte moderno para niño con paciencia y trato especial.</p>
+      <div class="svc-price">$160 <span>/ sesión</span></div>
+    </div>
+    <div class="svc">
+      <div class="svc-num">06</div>
+      <div class="svc-icon">👑</div>
+      <div class="svc-name">Servicio Completo</div>
+      <p class="svc-desc">Corte, barba, ceja, peinado, exfoliación, mascarilla y vaporizador.</p>
+      <div class="svc-price">$250 <span>/ sesión</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- BARBEROS + CITAS -->
+<section id="barberos">
+  <div class="barberos-intro reveal">
+    <div>
+      <div class="s-tag">✦ Nuestro equipo</div>
+      <h2 class="s-title">Elige tu<br/>barbero</h2>
+      <div class="s-line"></div>
+    </div>
+    <p>Selecciona al barbero de tu preferencia y agenda directamente en su calendario. Sin llamadas, sin esperas.</p>
+  </div>
+  <div class="barberos-grid">
+    <div class="barber-card reveal" id="card-b1" onclick="seleccionarBarbero('b1', this)">
+      <div class="barber-photo">✂️</div>
+      <div class="barber-info">
+        <div class="barber-name">Carlos M.</div>
+        <div class="barber-role">Master Barber · 8 años</div>
+        <div class="barber-tags">
+          <span class="barber-tag">Fades</span>
+          <span class="barber-tag">Diseño</span>
+          <span class="barber-tag">Clásicos</span>
+        </div>
+        <button class="barber-btn">Agendar con Carlos →</button>
+      </div>
+    </div>
+    <div class="barber-card reveal" id="card-b2" onclick="seleccionarBarbero('b2', this)">
+      <div class="barber-photo">🪒</div>
+      <div class="barber-info">
+        <div class="barber-name">Miguel R.</div>
+        <div class="barber-role">Senior Barber · 5 años</div>
+        <div class="barber-tags">
+          <span class="barber-tag">Barba</span>
+          <span class="barber-tag">Afeitado</span>
+          <span class="barber-tag">Premium</span>
+        </div>
+        <button class="barber-btn">Agendar con Miguel →</button>
+      </div>
+    </div>
+    <!-- Agregar más barberos aquí siguiendo el mismo bloque -->
+  </div>
+</section>
+
+<!-- CALENDLY -->
+<section id="citas" style="padding:0;">
+  <div class="citas-header reveal">
+    <div class="s-tag" style="text-align:center;">✦ Agenda tu cita</div>
+  </div>
+  <div id="calendly-container">
+    <div class="calendly-label">Agendando con: <span id="barbero-nombre-label">—</span></div>
+    <div id="calendly-widget" style="min-width:280px; height:680px;"></div>
+    <p style="margin-top:1rem; font-size:0.75rem; color:var(--muted); letter-spacing:1px; text-align:center; padding:0 5% 3rem;">
+      💡 Reemplaza <strong style="color:var(--red);">USUARIO-CARLOS</strong> y <strong style="color:var(--red);">USUARIO-MIGUEL</strong> con los enlaces reales de Calendly de cada barbero
+    </p>
+  </div>
+  <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
+</section>
+
+<!-- GALERÍA -->
+<section id="galeria">
+  <div class="galeria-header reveal">
+    <div class="s-tag">✦ Nuestro trabajo</div>
+    <h2 class="s-title">Galería</h2>
+    <div class="s-line"></div>
+    <p style="color:var(--muted); font-size:0.92rem; max-width:440px;">Cada corte es una firma. Aquí algunos de nuestros trabajos.</p>
+  </div>
+  <div class="galeria-grid reveal">
+    <div class="g-item"><div class="g-placeholder"><div class="ico">📷</div><div>Foto principal</div></div></div>
+    <div class="g-item"><div class="g-placeholder"><div class="ico">📷</div><div>Foto 2</div></div></div>
+    <div class="g-item"><div class="g-placeholder"><div class="ico">📷</div><div>Foto 3</div></div></div>
+    <div class="g-item"><div class="g-placeholder"><div class="ico">📷</div><div>Foto 4</div></div></div>
+    <div class="g-item"><div class="g-placeholder"><div class="ico">📷</div><div>Foto 5</div></div></div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="contacto-grid">
+    <div class="reveal">
+      <div class="s-tag">✦ Encuéntranos</div>
+      <h2 class="s-title">Contacto</h2>
+      <div class="s-line"></div>
+      <div class="c-item">
+        <div class="c-icon">📍</div>
+        <div><div class="c-label">Dirección</div><div class="c-val">Av. Principal #123, Col. Centro<br/>Ciudad, Estado</div></div>
+      </div>
+      <div class="c-item">
+        <div class="c-icon">📞</div>
+        <div><div class="c-label">Teléfono</div><div class="c-val">55 1234 5678</div></div>
+      </div>
+      <div class="c-item">
+        <div class="c-icon">📱</div>
+        <div><div class="c-label">WhatsApp</div><div class="c-val">55 9876 5432</div></div>
+      </div>
+      <div class="c-item">
+        <div class="c-icon">🕐</div>
+        <div><div class="c-label">Horario</div><div class="c-val">Lun–Vie 9:00–20:00<br/>Sáb 9:00–18:00 · Dom 10:00–15:00</div></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="map-box">
+        <div class="ico">🗺️</div>
+        <div>Aquí va tu mapa</div>
+        <div style="font-size:0.68rem; color:rgba(255,255,255,0.2); margin-top:0.3rem;">Embed de Google Maps</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <div class="logo-icon">💈</div>
+    <div class="logo-text">Street<span style="color:var(--red);">Barber</span></div>
+  </div>
+  <div class="footer-copy">© 2025 Street Barber · Todos los derechos reservados</div>
+  <div class="socials">
+    <a href="#">f</a>
+    <a href="#">ig</a>
+    <a href="#">tk</a>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animRing() { rx += (mx-rx)*0.12; ry += (my-ry)*0.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); }
+  animRing();
+  document.querySelectorAll('a,button,.barber-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.transform='translate(-50%,-50%) scale(2.5)'; ring.style.opacity='0'; });
+    el.addEventListener('mouseleave', () => { cursor.style.transform='translate(-50%,-50%) scale(1)'; ring.style.opacity='1'; });
+  });
+
+  // NAV
+  function toggleNav() { document.getElementById('navLinks').classList.toggle('open'); }
+  function closeNav() { document.getElementById('navLinks').classList.remove('open'); }
+  document.addEventListener('click', e => { if (!e.target.closest('nav')) closeNav(); });
+
+  // SCROLL REVEAL
+  const revealEls = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((en, i) => {
+      if (en.isIntersecting) {
+        const siblings = en.target.parentElement?.querySelectorAll('.reveal');
+        if (siblings) { let idx=0; siblings.forEach(s => { if(!s.classList.contains('visible')) { s.style.transitionDelay=(idx*0.1)+'s'; idx++; } }); }
+        en.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  revealEls.forEach(r => obs.observe(r));
+
+  // SELECTOR DE BARBEROS
+  const barberoData = {
+    b1: { nombre: "Carlos M.", url: "https://calendly.com/USUARIO-CARLOS/corte?hide_landing_page_details=1&hide_gdpr_banner=1&background_color=161616&text_color=f2ede4&primary_color=d93025" },
+    b2: { nombre: "Miguel R.", url: "https://calendly.com/USUARIO-MIGUEL/corte?hide_landing_page_details=1&hide_gdpr_banner=1&background_color=161616&text_color=f2ede4&primary_color=d93025" },
+    // Para agregar más: b3: { nombre: "Nombre", url: "https://calendly.com/USUARIO/corte?..." }
+  };
+
+  function seleccionarBarbero(id, card) {
+    document.querySelectorAll('.barber-card').forEach(c => c.classList.remove('activo'));
+    card.classList.add('activo');
+    const data = barberoData[id];
+    document.getElementById('barbero-nombre-label').textContent = data.nombre;
+    const container = document.getElementById('calendly-container');
+    container.classList.add('visible');
+    const widget = document.getElementById('calendly-widget');
+    widget.innerHTML = '';
+    widget.className = 'calendly-inline-widget';
+    widget.setAttribute('data-url', data.url);
+    if (window.Calendly) Calendly.initInlineWidgets();
+    setTimeout(() => container.scrollIntoView({ behavior:'smooth', block:'start' }), 150);
+  }
+</script>
+</body>
+</html>
